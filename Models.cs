@@ -34,3 +34,12 @@ public class City
     [JsonPropertyOrder(3)]
     public required string OrginalId { get; set; }
 }
+
+public class SimpleProvince
+{
+    [JsonPropertyOrder(0)]
+    public required string Province { get; set; }
+
+    [JsonPropertyOrder(1)]
+    public string[] Cities { get; set; } = [];
+}

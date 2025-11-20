@@ -1,18 +1,37 @@
-using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Text.Unicode;
 
 namespace IranGeoExtractor;
 
 public partial class Tools
 {
-    public async Task ExportAll(bool indented)
+    public async Task ExportAll(bool simpled, bool indented)
     {
         var rawProvinces = Rows.Where(x => x.CityId?.Trim().Length == 0)
             .OrderBy(x => x.ProvinceName)
             .Index()
             .ToList();
 
+        var outputName =
+            $"output/Iran-{(simpled ? "Simple" : "Full")}{(indented ? "" : ".min")}.json";
+        if (File.Exists(outputName))
+            File.Delete(outputName);
+
+        await File.AppendAllTextAsync(
+            outputName,
+            simpled
+                ? JsonSerializer.Serialize(
+                    _GetSimpleProvinces(rawProvinces),
+                    indented ? JsonSerializerOptionsIndeted : JsonSerializerOptions
+                )
+                : JsonSerializer.Serialize(
+                    _GetProvinces(rawProvinces),
+                    indented ? JsonSerializerOptionsIndeted : JsonSerializerOptions
+                )
+        );
+    }
+
+    private List<ProvinceWithCities> _GetProvinces(List<(int Index, ExcelRawRow Item)> rawProvinces)
+    {
         List<ProvinceWithCities> list = [];
         rawProvinces.ForEach(
             (item) =>
@@ -28,29 +47,7 @@ public partial class Tools
                 );
             }
         );
-
-        var outputName = $"output/All{(indented ? "" : ".min")}.json";
-        if (File.Exists(outputName))
-            File.Delete(outputName);
-
-        JsonSerializerOptions JsonSerializerOptions =
-            new()
-            {
-                Encoder = JavaScriptEncoder.Create(
-                    [
-                        UnicodeRanges.BasicLatin,
-                        UnicodeRanges.GeneralPunctuation,
-                        UnicodeRanges.Arabic
-                    ]
-                ),
-                WriteIndented = indented,
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-            };
-
-        await File.AppendAllTextAsync(
-            outputName,
-            JsonSerializer.Serialize(list, JsonSerializerOptions)
-        );
+        return list;
     }
 
     private City[] _GetCities(string orginalId)
@@ -74,5 +71,37 @@ public partial class Tools
                     }
             )
         ];
+    }
+
+    private List<SimpleProvince> _GetSimpleProvinces(
+        List<(int Index, ExcelRawRow Item)> rawProvinces
+    )
+    {
+        List<SimpleProvince> list = [];
+        rawProvinces.ForEach(
+            (item) =>
+            {
+                list.Add(
+                    new()
+                    {
+                        Province = item.Item.ProvinceName!,
+                        Cities = _GetCitiesNams(item.Item.ProvinceId!)
+                    }
+                );
+            }
+        );
+        return list;
+    }
+
+    private string[] _GetCitiesNams(string orginalId)
+    {
+        var rawCities = Rows.Where(x =>
+                x.ProvinceId == orginalId && x.CityId?.Length > 1 && x.RegionId?.Trim().Length == 0
+            )
+            .OrderBy(x => x.CityName)
+            .Index()
+            .ToList();
+
+        return [.. rawCities.Select((item) => item.Item.CityName!)];
     }
 }

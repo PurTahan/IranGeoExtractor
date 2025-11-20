@@ -10,7 +10,7 @@ public partial class Tools : IDisposable
 {
     public ExcelPackage Excel { get; set; }
     public ExcelWorksheet Sheet { get; set; }
-    public IEnumerable<ExcelRawRow> Rows { get; set; }
+    public List<ExcelRawRow> Rows { get; set; }
 
     private static readonly JsonSerializerOptions JsonSerializerOptions =
         new()
@@ -36,7 +36,7 @@ public partial class Tools : IDisposable
         Excel = new ExcelPackage(fileStream);
         Sheet = Excel.Workbook.Worksheets.First();
 
-        Rows = Sheet.ConvertSheetToObjects<ExcelRawRow>();
+        Rows = [.. Sheet.ConvertSheetToObjects<ExcelRawRow>()];
 
         Console.WriteLine($"init:\t\tin {stopwatch.Elapsed:m\\:ss\\:fff}");
     }

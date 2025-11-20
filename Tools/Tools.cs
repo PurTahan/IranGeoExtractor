@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
@@ -9,8 +10,6 @@ public partial class Tools : IDisposable
 {
     public ExcelPackage Excel { get; set; }
     public ExcelWorksheet Sheet { get; set; }
-    public int FirstRowIndex { get; set; }
-    public int LastRowIndex { get; set; }
     public IEnumerable<ExcelRawRow> Rows { get; set; }
 
     private static readonly JsonSerializerOptions JsonSerializerOptions =
@@ -28,16 +27,18 @@ public partial class Tools : IDisposable
 
     public Tools(string datasetFileName)
     {
-        Directory.CreateDirectory("output");
+        Stopwatch stopwatch = new();
+        stopwatch.Start();
 
-        FirstRowIndex = 2;
-        LastRowIndex = 105408;
+        Directory.CreateDirectory("output");
 
         using FileStream fileStream = new(datasetFileName, FileMode.Open);
         Excel = new ExcelPackage(fileStream);
         Sheet = Excel.Workbook.Worksheets.First();
 
         Rows = Sheet.ConvertSheetToObjects<ExcelRawRow>();
+
+        Console.WriteLine($"init:\t\tin {stopwatch.Elapsed:m\\:ss\\:fff}");
     }
 
     public void Dispose()

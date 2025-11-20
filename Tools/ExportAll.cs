@@ -6,7 +6,7 @@ public partial class Tools
 {
     public async Task ExportAll(bool simpled)
     {
-        var rawProvinces = Rows.Where(x => x.CityId?.Trim().Length == 0)
+        var rawProvinces = Rows.Where(x => x.CityId.IsEmpty())
             .OrderBy(x => x.ProvinceName)
             .Index()
             .ToList();
@@ -37,7 +37,7 @@ public partial class Tools
                     {
                         Id = item.Index + 1,
                         OrginalId = item.Item.ProvinceId!,
-                        Name = item.Item.ProvinceName!,
+                        Name = item.Item.ProvinceName ?? "",
                         Cities = _GetCities(item.Item.ProvinceId!)
                     }
                 );
@@ -49,7 +49,7 @@ public partial class Tools
     private City[] _GetCities(string orginalId)
     {
         var rawCities = Rows.Where(x =>
-                x.ProvinceId == orginalId && x.CityId?.Length > 1 && x.RegionId?.Trim().Length == 0
+                x.ProvinceId == orginalId && !x.CityId.IsEmpty() && x.RegionId.IsEmpty()
             )
             .OrderBy(x => x.CityName)
             .Index()
@@ -63,7 +63,7 @@ public partial class Tools
                     {
                         Id = item.Index + 1,
                         OrginalId = $"{item.Item.ProvinceId}-{item.Item.CityId}",
-                        Name = item.Item.CityName!,
+                        Name = item.Item.CityName ?? "",
                     }
             )
         ];
@@ -80,7 +80,7 @@ public partial class Tools
                 list.Add(
                     new()
                     {
-                        Province = item.Item.ProvinceName!,
+                        Province = item.Item.ProvinceName ?? "",
                         Cities = _GetCitiesNams(item.Item.ProvinceId!)
                     }
                 );
@@ -92,12 +92,12 @@ public partial class Tools
     private string[] _GetCitiesNams(string orginalId)
     {
         var rawCities = Rows.Where(x =>
-                x.ProvinceId == orginalId && x.CityId?.Length > 1 && x.RegionId?.Trim().Length == 0
+                x.ProvinceId == orginalId && !x.CityId.IsEmpty() && x.RegionId.IsEmpty()
             )
             .OrderBy(x => x.CityName)
             .Index()
             .ToList();
 
-        return [.. rawCities.Select((item) => item.Item.CityName!)];
+        return [.. rawCities.Select((item) => item.Item.CityName ?? "")];
     }
 }

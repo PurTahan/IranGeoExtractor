@@ -4,29 +4,25 @@ namespace IranGeoExtractor;
 
 public partial class Tools
 {
-    public async Task ExportAll(bool simpled, bool indented)
+    public async Task ExportAll(bool simpled)
     {
         var rawProvinces = Rows.Where(x => x.CityId?.Trim().Length == 0)
             .OrderBy(x => x.ProvinceName)
             .Index()
             .ToList();
 
-        var outputName =
-            $"output/Iran-{(simpled ? "Simple" : "Full")}{(indented ? "" : ".min")}.json";
-        if (File.Exists(outputName))
-            File.Delete(outputName);
+        var outputName = $"output/Iran-{(simpled ? "Simple" : "Full")}.json";
+        var outputNameMin = $"output/Iran-{(simpled ? "Simple" : "Full")}.min.json";
 
-        await File.AppendAllTextAsync(
+        object list = simpled ? _GetSimpleProvinces(rawProvinces) : _GetProvinces(rawProvinces);
+
+        await File.WriteAllTextAsync(
             outputName,
-            simpled
-                ? JsonSerializer.Serialize(
-                    _GetSimpleProvinces(rawProvinces),
-                    indented ? JsonSerializerOptionsIndeted : JsonSerializerOptions
-                )
-                : JsonSerializer.Serialize(
-                    _GetProvinces(rawProvinces),
-                    indented ? JsonSerializerOptionsIndeted : JsonSerializerOptions
-                )
+            JsonSerializer.Serialize(list, JsonSerializerOptionsIndeted)
+        );
+        await File.WriteAllTextAsync(
+            outputNameMin,
+            JsonSerializer.Serialize(list, JsonSerializerOptions)
         );
     }
 

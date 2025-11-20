@@ -12,11 +12,8 @@ stopwatch.Reset();
 bool[] bools = [true, false];
 foreach (var simpled in bools)
 {
-    foreach (var indented in bools)
-    {
-        stopwatch.Start();
-        await tools.ExportAll(simpled, indented);
-        Console.WriteLine($"{simpled}-{indented}:\tin {stopwatch.Elapsed:m\\:ss\\:fff}");
-        stopwatch.Reset();
-    }
+    stopwatch.Start();
+    await tools.ExportAll(simpled);
+    Console.WriteLine($"{(simpled ? "simple" : "full")}:\t\tin {stopwatch.Elapsed:m\\:ss\\:fff}");
+    stopwatch.Reset();
 }
